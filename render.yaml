@@ -1,0 +1,32 @@
+# Render Blueprint: one click deploy (Render dashboard → New → Blueprint → pick this repo)
+databases:
+  - name: easy2leads-db
+    plan: free
+    databaseName: easy2leads
+services:
+  - type: web
+    name: easy2leads
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: node scripts/migrate.mjs && npm run start
+    healthCheckPath: /login
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: { name: easy2leads-db, property: connectionString }
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: NODE_VERSION
+        value: "22"
+      - key: APP_URL
+        sync: false          # set to your https://<name>.onrender.com URL after first deploy
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ADZUNA_APP_ID
+        sync: false
+      - key: ADZUNA_APP_KEY
+        sync: false
+      - key: SOURCE_ARBEITNOW
+        value: "1"
+      - key: SOURCE_REMOTIVE
+        value: "1"
